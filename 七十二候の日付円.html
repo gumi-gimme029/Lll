@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>七十二候の日付円</title>
+<meta name="claude:search" content="二十四節気と七十二候を一つの円に並べた日付入りの暦。年を切り替え、候をタップすると読みと期間が表示される。冬至が上で時計回り。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&display=swap">
+<style>
+:root{--bg:#f7f8fc;--fg:#1b1f33;--l:84%;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141829;--fg:#eef0fa;--l:27%;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141829;--fg:#eef0fa;--l:27%;color-scheme:dark}
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;text-align:center}
+header{padding:12px;display:flex;gap:14px;justify-content:center;align-items:center}
+button{font:inherit;font-size:20px;background:none;color:inherit;border:1px solid;border-radius:6px;min-width:40px;cursor:pointer}
+h1{font-size:20px;margin:0}
+svg{width:100%;max-width:1000px;display:block;margin:auto}
+text{fill:var(--fg)}
+path{stroke:var(--bg);stroke-width:1.5}
+g[tabindex]{cursor:pointer}
+g.on path,g[tabindex]:focus-visible path{stroke:var(--fg);stroke-width:3}
+p{font-size:13px;padding:0 16px}
+</style>
+</head>
+<body>
+<header><button id="prev" aria-label="前の年">‹</button><h1 id="h"></h1><button id="next" aria-label="次の年">›</button></header>
+<svg id="s" viewBox="-500 -500 1000 1000" aria-label="七十二候の円"></svg>
+<p>候をタップすると読みと期間が出ます。赤い線は今日です。日付は太陽の位置から計算した日本時間の近似値で、境目が深夜に近い場合は1日ずれることがあります。</p>
+<script>
+// 立春（太陽黄経315°）から順
+const S="立春 雨水 啓蟄 春分 清明 穀雨 立夏 小満 芒種 夏至 小暑 大暑 立秋 処暑 白露 秋分 寒露 霜降 立冬 小雪 大雪 冬至 小寒 大寒".split(" ");
+const H=[180,170,160,120,120,100,70,65,60,52,43,10,0,350,315,310,300,295,290,255,245,240,195,183];
+const K=`東風解凍 はるかぜこおりをとく,黄鶯睍睆 うぐいすなく,魚上氷 うおこおりをいずる,土脉潤起 つちのしょううるおいおこる,霞始靆 かすみはじめてたなびく,草木萌動 そうもくめばえいずる,蟄虫啓戸 すごもりむしとをひらく,桃始笑 ももはじめてさく,菜虫化蝶 なむしちょうとなる,雀始巣 すずめはじめてすくう,桜始開 さくらはじめてひらく,雷乃発声 かみなりすなわちこえをはっす,玄鳥至 つばめきたる,鴻雁北 こうがんかえる,虹始見 にじはじめてあらわる,葭始生 あしはじめてしょうず,霜止出苗 しもやみてなえいずる,牡丹華 ぼたんはなさく,蛙始鳴 かわずはじめてなく,蚯蚓出 みみずいずる,竹笋生 たけのこしょうず,蚕起食桑 かいこおきてくわをはむ,紅花栄 べにばなさかう,麦秋至 むぎのときいたる,螳螂生 かまきりしょうず,腐草為螢 くされたるくさほたるとなる,梅子黄 うめのみきばむ,乃東枯 なつかれくさかるる,菖蒲華 あやめはなさく,半夏生 はんげしょうず,温風至 あつかぜいたる,蓮始開 はすはじめてひらく,鷹乃学習 たかすなわちわざをならう,桐始結花 きりはじめてはなをむすぶ,土潤溽暑 つちうるおうてむしあつし,大雨時行 たいうときどきにふる,涼風至 すずかぜいたる,寒蝉鳴 ひぐらしなく,蒙霧升降 ふかききりまとう,綿柎開 わたのはなしべひらく,天地始粛 てんちはじめてさむし,禾乃登 こくものすなわちみのる,草露白 くさのつゆしろし,鶺鴒鳴 せきれいなく,玄鳥去 つばめさる,雷乃収声 かみなりすなわちこえをおさむ,蟄虫坏戸 むしかくれてとをふさぐ,水始涸 みずはじめてかるる,鴻雁来 こうがんきたる,菊花開 きくのはなひらく,蟋蟀在戸 きりぎりすとにあり,霜始降 しもはじめてふる,霎時施 こさめときどきふる,楓蔦黄 もみじつたきばむ,山茶始開 つばきはじめてひらく,地始凍 ちはじめてこおる,金盞香 きんせんかさく,虹蔵不見 にじかくれてみえず,朔風払葉 きたかぜこのはをはらう,橘始黄 たちばなはじめてきばむ,閉塞成冬 そらさむくふゆとなる,熊蟄穴 くまあなにこもる,鱖魚群 さけのうおむらがる,乃東生 なつかれくさしょうず,麋角解 さわしかのつのおつる,雪下出麦 ゆきわたりてむぎのびる,芹乃栄 せりすなわちさかう,水泉動 しみずあたたかをふくむ,雉始雊 きじはじめてなく,款冬華 ふきのはなさく,水沢腹堅 さわみずこおりつめる,鶏始乳 にわとりはじめてとやにつく`.split(",").map(x=>x.split(" "));
+const R=Math.PI/180,DAY=864e5,JST=9*36e5;
+function lon(t){const n=t/DAY+2440587.5-2451545+69/86400,T=n/36525,M=(357.52911+35999.05029*T)*R;
+const L=280.46646+36000.76983*T+.0003032*T*T+(1.914602-.004817*T)*Math.sin(M)+.019993*Math.sin(2*M)+.000289*Math.sin(3*M)-.00569-.00478*Math.sin((125.04-1934.136*T)*R);
+return (L%360+360)%360}
+const diff=(a,b)=>((a-b+540)%360)-180;
+function when(y,l){let t=Date.UTC(y,2,21)+(l>=280?l-360:l)/360*365.2422*DAY;
+for(let i=0;i<6;i++)t+=diff(l,lon(t))/.98565*DAY;return t}
+const md=t=>{const d=new Date(t+JST);return `${d.getUTCMonth()+1}/${d.getUTCDate()}`};
+const P=(r,a)=>[r*Math.sin(a*R),-r*Math.cos(a*R)];
+const arc=(r1,r2,a,b)=>`M${P(r2,a)}A${r2} ${r2} 0 0 1 ${P(r2,b)}L${P(r1,b)}A${r1} ${r1} 0 0 0 ${P(r1,a)}Z`;
+const ang=l=>(l-277.5+360)%360; // 冬至を真上に
+function radial(r,a,str,size){const f=a>180,[x,y]=P(r,a);return `<text transform="translate(${x} ${y}) rotate(${f?a+90:a-90})" font-size="${size}" text-anchor="middle" dominant-baseline="central">${str}</text>`}
+const now=new Date(Date.now()+JST),ty=now.getUTCFullYear();
+const end=Date.UTC(ty,now.getUTCMonth(),now.getUTCDate(),23,59,59)-JST;
+const today=Math.floor(((lon(end)-315+360)%360)/5);
+let year=ty,sel=today;
+const s=document.getElementById("s");
+function draw(){
+document.getElementById("h").textContent=year+"年の七十二候";
+let o="",info=[];
+// 1°ずつ色を変えて、節気の中心の色を滑らかにつなぐ
+for(let d=0;d<360;d++){const u=((d+.5+277.5-315+360)%360)/15-.5,j=Math.floor(u),a=H[(j+24)%24],h=a+diff(H[(j+25)%24],a)*(u-j);
+o+=`<path style="fill:hsl(${(600-d-.5)%360} 85% var(--l));stroke:none" d="${arc(188,490,d,d+1.3)}"/>`}
+for(let i=0;i<72;i++){const l=(315+i*5)%360,t=when(year,l),e=when(year,(l+5)%360);
+let e2=e<t?when(year+1,(l+5)%360):e;
+info[i]=[md(t),md(e2-DAY)];
+const a=ang(l),c=`fill="hsl(${H[i/3|0]} 85% var(--l))"`;
+o+=`<g tabindex="0" data-i="${i}" class="${i===sel?"on":""}" aria-label="${K[i][0]} ${md(t)}"><path style="fill:transparent" d="${arc(270,490,a,a+5)}"/>${radial(342,a+2.5,K[i][0],17)}${radial(442,a+2.5,md(t),15)}</g>`}
+for(let j=0;j<24;j++){const l=(315+j*15)%360,a=ang(l);
+o+=`<path style="fill:transparent" d="${arc(188,268,a,a+15)}"/>${radial(228,a+7.5,S[j],21)}`}
+if(year===ty){const a=ang(lon(Date.now()));o+=`<line x1="${P(180,a)[0]}" y1="${P(180,a)[1]}" x2="${P(498,a)[0]}" y2="${P(498,a)[1]}" stroke="#e5262b" stroke-width="3" pointer-events="none"/>`}
+const [a,b]=info[sel];
+const c=(y,z,v)=>`<text y="${y}" font-size="${z}" text-anchor="middle">${v}</text>`;
+o+=c(-78,22,S[sel/3|0]+"　"+["初候","次候","末候"][sel%3])+c(-20,46,K[sel][0])+c(24,K[sel][1].length>12?20:24,K[sel][1])+c(75,28,a+" 〜 "+b)+(year===ty&&sel===today?c(115,18,"今日の候"):"");
+s.innerHTML=o}
+function pick(e){const g=e.target.closest("g[data-i]");if(g){sel=+g.dataset.i;draw()}}
+s.addEventListener("click",pick);
+s.addEventListener("keydown",e=>{if(e.key==="Enter"){const i=e.target.dataset.i;pick(e);s.querySelector(`[data-i="${i}"]`).focus()}});
+document.getElementById("prev").onclick=()=>{year--;draw()};
+document.getElementById("next").onclick=()=>{year++;draw()};
+draw();
+</script>
+</body>
+</html>
